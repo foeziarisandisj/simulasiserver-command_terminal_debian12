@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Perintah Debian 12 - Manajemen File & Folder</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 1000px;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .navigation {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: flex;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .nav-item {
+            flex: 1;
+            max-width: 200px;
+            background: transparent;
+            border: none;
+            padding: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .nav-item:hover {
+            background: #e9ecef;
+            color: #667eea;
+        }
+
+        .nav-item.active {
+            background: white;
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .content {
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Material Screen Styles */
+        .material-content {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .material-section {
+            margin-bottom: 40px;
+        }
+
+        .material-section h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .command-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            border-left: 4px solid #667eea;
+        }
+
+        .command-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .command-header code {
+            background: rgba(255,255,255,0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .command-description {
+            padding: 20px;
+        }
+
+        .command-examples {
+            margin-top: 15px;
+        }
+
+        .example {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .example code {
+            font-family: 'Courier New', monospace;
+            background: #f1f3f4;
+            padding: 4px 8px;
+            border-radius: 4px;
+            color: #d73a49;
+            font-weight: bold;
+        }
+
+        .example span {
+            color: #666;
+            font-style: italic;
+            margin-left: 15px;
+        }
+
+        .shortcut-info {
+            background: #e8f4fd;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .tip-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #f39c12;
+        }
+
+        .tip-item h4 {
+            color: #f39c12;
+            margin-bottom: 10px;
+        }
+
+        .tip-item code {
+            background: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #d73a49;
+        }
+
+        /* Practice Screen Styles */
+        .scenario-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .scenario-btn {
+            text-align: left;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .scenario-info {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3498db;
+        }
+
+        .terminal-simulator {
+            background: #1e1e1e;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .terminal-header {
+            background: #333;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .terminal-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .terminal-btn.red { background: #ff5f56; }
+        .terminal-btn.yellow { background: #ffbd2e; }
+        .terminal-btn.green { background: #27ca3f; }
+
+        .terminal-title {
+            color: #ccc;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        .terminal-body {
+            background: #1e1e1e;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            padding: 20px;
+            min-height: 200px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+
+        .prompt {
+            color: #00ff00;
+        }
+
+        .cursor {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .practice-tasks {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-status {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .task-pending {
+            background: #ffeaa7;
+            color: #856404;
+        }
+
+        .task-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .command-input {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .command-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+        }
+
+        .practice-help {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .hint-box {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .hint-box h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .timer {
+            background: #e74c3c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .case-study {
+            background: #e8f4fd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #3498db;
+        }
+
+        .case-study h4 {
+            color: #2980b9;
+            margin-bottom: 10px;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+
+        .option.correct {
+            border-color: #27ae60;
+            background: #27ae60;
+            color: white;
+        }
+
+        .option.incorrect {
+            border-color: #e74c3c;
+            background: #e74c3c;
+            color: white;
+        }
+
+        .knowledge-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .knowledge-box h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .result-summary {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .score-display {
+            font-size: 3em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .quiz-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🐧 Command Line Sistem Operasi Debian 12</h1>
+            <p>Manajemen File & Folder - Perintah Terminal</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button class="nav-item active" onclick="showScreen('material')">
+                📚 Materi
+            </button>
+            <button class="nav-item" onclick="showScreen('practice')">
+                💻 Latihan
+            </button>
+            <button class="nav-item" onclick="showScreen('quiz')">
+                🎯 Quiz
+            </button>
+        </div>
+
+        <div class="content">
+            <!-- Material Screen -->
+            <div class="screen material-screen active">
+                <h2 style="margin-bottom: 20px;">📚 Materi Perintah Debian 12</h2>
+                <div class="material-content">
+                    <div class="material-section">
+                        <h3>🗂️ Manajemen Direktori</h3>
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>mkdir</code> - Membuat Direktori
+                            </div>
+                            <div class="command-description">
+                                <p>Membuat direktori baru di sistem file.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>mkdir folder_baru</code>
+                                        <span>Membuat direktori bernama 'folder_baru'</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>mkdir dir1 dir2 dir3</code>
+                                        <span>Membuat beberapa direktori sekaligus</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>rmdir</code> - Menghapus Direktori Kosong
+                            </div>
+                            <div class="command-description">
+                                <p>Menghapus direktori yang kosong (tidak berisi file/subdirektori).</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>rmdir folder_kosong</code>
+                                        <span>Menghapus direktori kosong</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>tree</code> - Menampilkan Struktur Direktori
+                            </div>
+                            <div class="command-description">
+                                <p>Menampilkan struktur direktori dalam bentuk pohon.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>tree</code>
+                                        <span>Menampilkan struktur direktori saat ini</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="material-section">
+                        <h3>📄 Manajemen File</h3>
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>touch</code> - Membuat File Kosong
+                            </div>
+                            <div class="command-description">
+                                <p>Membuat file kosong baru atau mengupdate timestamp file yang ada.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>touch file_baru.txt</code>
+                                        <span>Membuat file kosong baru</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>touch file1.txt file2.txt file3.txt</code>
+                                        <span>Membuat beberapa file sekaligus</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>nano</code> - Editor Teks
+                            </div>
+                            <div class="command-description">
+                                <p>Editor teks sederhana dan user-friendly untuk terminal.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>nano file.txt</code>
+                                        <span>Membuka/membuat file untuk diedit</span>
+                                    </div>
+                                    <div class="shortcut-info">
+                                        <strong>Shortcut penting:</strong><br>
+                                        Ctrl+X: Keluar | Ctrl+O: Simpan | Ctrl+K: Potong baris | Ctrl+U: Tempel
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>rm</code> - Menghapus File
+                            </div>
+                            <div class="command-description">
+                                <p>Menghapus file atau direktori dari sistem.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>rm file.txt</code>
+                                        <span>Menghapus file</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>rm *.tmp</code>
+                                        <span>Menghapus semua file .tmp</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="material-section">
+                        <h3>🔄 Operasi File & Direktori</h3>
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>mv</code> - Memindahkan/Mengganti Nama
+                            </div>
+                            <div class="command-description">
+                                <p>Memindahkan file/direktori atau mengganti nama.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>mv file.txt backup/</code>
+                                        <span>Memindahkan file ke direktori backup</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>mv old_name.txt new_name.txt</code>
+                                        <span>Mengganti nama file</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>cp</code> - Menyalin File/Direktori
+                            </div>
+                            <div class="command-description">
+                                <p>Menyalin file atau direktori ke lokasi lain.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>cp file.txt backup.txt</code>
+                                        <span>Menyalin file</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>ls</code> - Melihat Isi Direktori
+                            </div>
+                            <div class="command-description">
+                                <p>Menampilkan daftar file dan direktori.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>ls</code>
+                                        <span>Menampilkan isi direktori saat ini</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>ls ..</code>
+                                        <span>Menampilkan isi direktori parent</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="material-section">
+                        <h3>🧭 Navigasi Direktori</h3>
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>pwd</code> - Menampilkan Lokasi Saat Ini
+                            </div>
+                            <div class="command-description">
+                                <p>Menampilkan path lengkap direktori saat ini.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>pwd</code>
+                                        <span>Menampilkan lokasi direktori saat ini</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>cd</code> - Pindah Direktori
+                            </div>
+                            <div class="command-description">
+                                <p>Berpindah dari satu direktori ke direktori lain.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>cd documents</code>
+                                        <span>Pindah ke direktori documents</span>
+                                    </div>
+                                    <div class="example">
+                                        <code>cd ~</code>
+                                        <span>Kembali ke direktori home</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>cat</code> - Melihat Isi File
+                            </div>
+                            <div class="command-description">
+                                <p>Menampilkan isi file teks ke layar.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>cat file.txt</code>
+                                        <span>Menampilkan isi file.txt</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="command-item">
+                            <div class="command-header">
+                                <code>man</code> - Manual Perintah
+                            </div>
+                            <div class="command-description">
+                                <p>Menampilkan manual/bantuan untuk perintah tertentu.</p>
+                                <div class="command-examples">
+                                    <div class="example">
+                                        <code>man ls</code>
+                                        <span>Menampilkan manual perintah ls</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="material-section">
+                        <h3>⚡ Tips & Shortcut</h3>
+                        <div class="tips-grid">
+                            <div class="tip-item">
+                                <h4>Wildcard (*)</h4>
+                                <p>Gunakan * untuk mencocokkan multiple file</p>
+                                <code>*.txt</code> - semua file .txt<br>
+                                <code>file*</code> - file yang dimulai "file"
+                            </div>
+                            <div class="tip-item">
+                                <h4>Navigasi Cepat</h4>
+                                <p>Shortcut untuk navigasi direktori</p>
+                                <code>.</code> - direktori saat ini<br>
+                                <code>..</code> - direktori parent
+                            </div>
+                            <div class="tip-item">
+                                <h4>Nano Editor</h4>
+                                <p>Shortcut penting di nano</p>
+                                <code>Ctrl+X</code> - Keluar<br>
+                                <code>Ctrl+O</code> - Simpan file
+                            </div>
+                            <div class="tip-item">
+                                <h4>Multiple Files</h4>
+                                <p>Operasi pada beberapa file sekaligus</p>
+                                <code>touch file1 file2 file3</code><br>
+                                <code>mkdir dir1 dir2 dir3</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Practice Screen -->
+            <div class="screen practice-screen">
+                <h2 style="margin-bottom: 20px;">💻 Latihan Interaktif</h2>
+                <div class="practice-content">
+                    <div class="scenario-selector">
+                        <h3>Pilih Skenario Latihan:</h3>
+                        <div class="scenario-buttons">
+                            <button class="btn scenario-btn" onclick="startScenario('basic')">🔰 Dasar - Membuat & Mengelola File</button>
+                            <button class="btn scenario-btn" onclick="startScenario('intermediate')">📁 Menengah - Organisasi Direktori</button>
+                            <button class="btn scenario-btn" onclick="startScenario('advanced')">⚡ Lanjutan - Operasi Batch</button>
+                        </div>
+                    </div>
+
+                    <div class="practice-area" id="practiceArea" style="display: none;">
+                        <div class="scenario-info">
+                            <h3 id="scenarioTitle"></h3>
+                            <p id="scenarioDescription"></p>
+                        </div>
+
+                        <div class="terminal-simulator">
+                            <div class="terminal-header">
+                                <div class="terminal-buttons">
+                                    <span class="terminal-btn red"></span>
+                                    <span class="terminal-btn yellow"></span>
+                                    <span class="terminal-btn green"></span>
+                                </div>
+                                <span class="terminal-title">user@debian:~$</span>
+                            </div>
+                            <div class="terminal-body" id="terminalBody">
+                                <div class="terminal-line">
+                                    <span class="prompt">user@debian:~$ </span>
+                                    <span class="cursor">_</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="practice-tasks">
+                            <h4>📋 Tugas yang harus diselesaikan:</h4>
+                            <div id="taskList"></div>
+                        </div>
+
+                        <div class="command-input">
+                            <input type="text" id="commandInput" placeholder="Ketik perintah di sini..." autocomplete="off">
+                            <button class="btn" onclick="executeCommand()">Jalankan</button>
+                        </div>
+
+                        <div class="practice-help">
+                            <button class="btn" onclick="showHint()" style="background: #f39c12;">💡 Petunjuk</button>
+                            <button class="btn" onclick="resetScenario()" style="background: #e74c3c;">🔄 Reset</button>
+                        </div>
+
+                        <div id="hintBox" class="hint-box" style="display: none;">
+                            <h4>💡 Petunjuk:</h4>
+                            <p id="hintText"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="screen quiz-screen">
+                <!-- Name Input -->
+                <div class="name-input-area" id="nameInputArea">
+                    <div style="text-align: center; margin-bottom: 30px;">
+                        <h2>🎯 Mulai Quiz Debian 12</h2>
+                        <p>Uji kemampuan Anda dalam perintah manajemen file & folder</p>
+                    </div>
+                    <div class="input-group">
+                        <label for="playerName">Masukkan Nama Anda:</label>
+                        <input type="text" id="playerName" placeholder="Nama lengkap..." maxlength="50">
+                    </div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn" onclick="startQuiz()">Mulai Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Quiz Area -->
+                <div class="quiz-area" id="quizArea" style="display: none;">
+                    <div class="quiz-header">
+                        <div>
+                            <strong id="playerNameDisplay"></strong>
+                            <div>Soal <span id="currentQuestion">1</span> dari <span id="totalQuestions">25</span></div>
+                        </div>
+                        <div class="timer" id="timer">30</div>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+
+                    <div class="question-card">
+                        <div class="question-number" id="questionNumber">Soal 1</div>
+                        <div class="question-text" id="questionText"></div>
+                        <div id="caseStudy" class="case-study" style="display: none;">
+                            <h4>📋 Studi Kasus:</h4>
+                            <div id="caseStudyText"></div>
+                        </div>
+                        <div class="options" id="options"></div>
+                        <div id="knowledgeBox" class="knowledge-box" style="display: none;">
+                            <h4>💡 Pengetahuan Tambahan:</h4>
+                            <div id="knowledgeText"></div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn" id="nextBtn" onclick="nextQuestion()" style="display: none;">Soal Berikutnya</button>
+                    </div>
+                </div>
+
+                <!-- Result Screen -->
+                <div class="result-screen" id="resultScreen" style="display: none;">
+                    <div class="result-summary">
+                        <h2>🎉 Quiz Selesai!</h2>
+                        <div class="score-display" id="finalScore">0/25</div>
+                        <p id="resultMessage"></p>
+                        <div style="margin-top: 30px; display: flex; gap: 15px; justify-content: center;">
+                            <button class="btn" onclick="restartQuiz()">🔄 Quiz Lagi</button>
+                            <button class="btn" onclick="showScreen('material')" style="background: #95a5a6;">🏠 Kembali ke Materi</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation function
+        function showScreen(screenName) {
+            // Remove active class from all nav items and screens
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            
+            // Add active class to clicked nav item
+            event.target.classList.add('active');
+            
+            // Show corresponding screen
+            if (screenName === 'material') {
+                document.querySelector('.material-screen').classList.add('active');
+            } else if (screenName === 'practice') {
+                document.querySelector('.practice-screen').classList.add('active');
+                // Reset practice area when switching to practice
+                document.querySelector('.scenario-selector').style.display = 'block';
+                document.getElementById('practiceArea').style.display = 'none';
+            } else if (screenName === 'quiz') {
+                document.querySelector('.quiz-screen').classList.add('active');
+                // Reset quiz area when switching to quiz
+                document.getElementById('nameInputArea').style.display = 'block';
+                document.getElementById('quizArea').style.display = 'none';
+                document.getElementById('resultScreen').style.display = 'none';
+            }
+        }
+
+        // Quiz data - Updated with basic commands only
+        const questions = [
+            {
+                question: "Perintah apa yang digunakan untuk membuat direktori baru?",
+                options: ["mkdir", "mkfolder", "newdir", "createdir"],
+                correct: 0,
+                knowledge: "mkdir (make directory) adalah perintah standar untuk membuat direktori baru di sistem Linux/Debian."
+            },
+            {
+                question: "Bagaimana cara memindahkan file 'dokumen.txt' ke direktori 'backup'?",
+                options: ["mv dokumen.txt backup/", "move dokumen.txt backup/", "cp dokumen.txt backup/", "transfer dokumen.txt backup/"],
+                correct: 0,
+                knowledge: "mv (move) digunakan untuk memindahkan atau mengganti nama file/direktori. Berbeda dengan cp yang hanya menyalin."
+            },
+            {
+                question: "Perintah untuk menghapus direktori kosong adalah:",
+                options: ["rm", "rmdir", "delete", "remove"],
+                correct: 1,
+                knowledge: "rmdir hanya bisa menghapus direktori kosong. Untuk direktori berisi file, gunakan rm."
+            },
+            {
+                question: "Cara menyalin file 'data.txt' menjadi 'backup_data.txt' adalah:",
+                options: ["copy data.txt backup_data.txt", "cp data.txt backup_data.txt", "duplicate data.txt backup_data.txt", "clone data.txt backup_data.txt"],
+                correct: 1,
+                knowledge: "cp (copy) menyalin file dari satu lokasi ke lokasi lain dengan nama yang sama atau berbeda."
+            },
+            {
+                question: "Perintah untuk melihat isi direktori adalah:",
+                options: ["ls", "list", "dir", "show"],
+                correct: 0,
+                knowledge: "ls (list) menampilkan daftar file dan direktori dalam direktori saat ini atau direktori yang ditentukan."
+            },
+            {
+                question: "Cara membuat file kosong baru bernama 'notes.txt' adalah:",
+                options: ["create notes.txt", "touch notes.txt", "new notes.txt", "make notes.txt"],
+                correct: 1,
+                knowledge: "touch membuat file kosong baru atau mengupdate timestamp file yang sudah ada."
+            },
+            {
+                question: "Editor teks sederhana yang tersedia di Debian 12 adalah:",
+                options: ["notepad", "nano", "edit", "textedit"],
+                correct: 1,
+                knowledge: "nano adalah editor teks yang user-friendly dengan shortcut yang ditampilkan di bawah layar."
+            },
+            {
+                question: "Perintah untuk menghapus file 'temp.txt' adalah:",
+                options: ["delete temp.txt", "remove temp.txt", "rm temp.txt", "del temp.txt"],
+                correct: 2,
+                knowledge: "rm (remove) menghapus file dari sistem. Hati-hati karena file yang dihapus tidak bisa dikembalikan."
+            },
+            {
+                question: "Cara mengganti nama file 'old.txt' menjadi 'new.txt' adalah:",
+                options: ["rename old.txt new.txt", "mv old.txt new.txt", "change old.txt new.txt", "alter old.txt new.txt"],
+                correct: 1,
+                knowledge: "mv tidak hanya memindahkan, tapi juga mengganti nama file/direktori jika source dan destination di direktori yang sama."
+            },
+            {
+                question: "Perintah untuk menampilkan lokasi direktori saat ini adalah:",
+                options: ["pwd", "where", "location", "current"],
+                correct: 0,
+                knowledge: "pwd (print working directory) menampilkan path lengkap dari direktori tempat Anda berada saat ini."
+            },
+            {
+                question: "Cara pindah ke direktori 'documents' adalah:",
+                options: ["cd documents", "go documents", "move documents", "enter documents"],
+                correct: 0,
+                knowledge: "cd (change directory) digunakan untuk berpindah dari satu direktori ke direktori lain."
+            },
+            {
+                question: "Cara kembali ke direktori home adalah:",
+                options: ["cd home", "cd ~", "cd /home", "home"],
+                correct: 1,
+                knowledge: "Tilde (~) adalah shortcut untuk direktori home user. cd ~ akan langsung membawa ke direktori home."
+            },
+            {
+                question: "Perintah untuk melihat isi file teks adalah:",
+                options: ["cat", "view", "show", "read"],
+                correct: 0,
+                knowledge: "cat (concatenate) menampilkan isi file teks ke layar. Berguna untuk file yang tidak terlalu panjang."
+            },
+            {
+                question: "Cara menyalin file ke direktori lain adalah:",
+                options: ["cp file.txt backup/", "copy file.txt backup/", "move file.txt backup/", "transfer file.txt backup/"],
+                correct: 0,
+                caseStudy: "Anda perlu membuat backup file penting ke direktori backup.",
+                knowledge: "cp menyalin file dari lokasi asal ke lokasi tujuan. File asli tetap ada di lokasi semula."
+            },
+            {
+                question: "Perintah untuk membuat direktori bernama 'project' adalah:",
+                options: ["mkdir project", "create project", "newdir project", "makedir project"],
+                correct: 0,
+                knowledge: "mkdir diikuti nama direktori akan membuat direktori baru dengan nama tersebut."
+            },
+            {
+                question: "Perintah untuk keluar dari editor nano adalah:",
+                options: ["Ctrl+X", "Ctrl+Q", "Ctrl+E", "Ctrl+Z"],
+                correct: 0,
+                knowledge: "Ctrl+X adalah shortcut untuk keluar dari nano. Nano akan menanyakan apakah ingin menyimpan perubahan."
+            },
+            {
+                question: "Cara menyimpan file di editor nano adalah:",
+                options: ["Ctrl+S", "Ctrl+O", "Ctrl+W", "Ctrl+F"],
+                correct: 1,
+                knowledge: "Ctrl+O (WriteOut) digunakan untuk menyimpan file di nano. Setelah itu tekan Enter untuk konfirmasi."
+            },
+            {
+                question: "Perintah untuk melihat manual/bantuan suatu perintah adalah:",
+                options: ["help", "man", "info", "guide"],
+                correct: 1,
+                caseStudy: "Anda lupa cara menggunakan perintah tertentu dan perlu melihat dokumentasinya.",
+                knowledge: "man (manual) menampilkan dokumentasi lengkap suatu perintah. Contoh: man ls untuk melihat manual perintah ls."
+            },
+            {
+                question: "Cara menghapus semua file dengan ekstensi .tmp adalah:",
+                options: ["rm *.tmp", "delete *.tmp", "remove *.tmp", "clear *.tmp"],
+                correct: 0,
+                caseStudy: "Setelah proses kompilasi, banyak file temporary .tmp yang perlu dibersihkan untuk menghemat space.",
+                knowledge: "Wildcard *.tmp cocok dengan semua file berekstensi .tmp. Asterisk (*) mencocokkan semua karakter."
+            },
+            {
+                question: "Cara melihat isi direktori parent adalah:",
+                options: ["ls ..", "ls parent", "ls up", "ls back"],
+                correct: 0,
+                knowledge: "Dua titik (..) selalu merujuk ke direktori parent (direktori di atas direktori saat ini)."
+            },
+            {
+                question: "Cara membuat file dan langsung mengeditnya dengan nano adalah:",
+                options: ["nano newfile.txt", "touch newfile.txt", "create newfile.txt", "edit newfile.txt"],
+                correct: 0,
+                knowledge: "nano dapat langsung membuat file baru jika file tidak ada. Tidak perlu touch terlebih dahulu."
+            },
+            {
+                question: "Perintah untuk membuat beberapa direktori sekaligus adalah:",
+                options: ["mkdir dir1 dir2 dir3", "mkdir dir1,dir2,dir3", "mkdir dir1;dir2;dir3", "mkdir (dir1,dir2,dir3)"],
+                correct: 0,
+                caseStudy: "Anda perlu membuat struktur folder untuk project dengan beberapa modul berbeda.",
+                knowledge: "mkdir dapat menerima multiple argumen. Spasi memisahkan nama direktori yang berbeda."
+            },
+            {
+                question: "Cara membuat beberapa file sekaligus adalah:",
+                options: ["touch file1.txt file2.txt file3.txt", "create file1.txt file2.txt file3.txt", "new file1.txt file2.txt file3.txt", "make file1.txt file2.txt file3.txt"],
+                correct: 0,
+                knowledge: "touch dapat menerima multiple argumen untuk membuat beberapa file kosong sekaligus."
+            },
+            {
+                question: "Perintah untuk menampilkan struktur direktori dalam bentuk pohon adalah:",
+                options: ["ls", "tree", "show", "dirtree"],
+                correct: 1,
+                caseStudy: "Anda perlu melihat struktur folder project yang kompleks untuk memahami organisasi file.",
+                knowledge: "tree menampilkan struktur direktori secara hierarkis dalam bentuk pohon yang mudah dibaca."
+            },
+            {
+                question: "Cara menghapus file dengan nama yang mengandung spasi adalah:",
+                options: ["rm 'file name.txt'", "rm file name.txt", "rm file_name.txt", "rm \"filename.txt\""],
+                correct: 0,
+                knowledge: "File dengan spasi harus diapit tanda kutip tunggal atau ganda, atau menggunakan backslash sebelum spasi."
+            }
+        ];
+
+        // Game state
+        let currentPlayer = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 30;
+        let timer;
+        let selectedQuestions = [];
+        let answered = false;
+        let autoAdvanceTimer;
+
+        // Load history from localStorage
+        function loadHistory() {
+            const history = localStorage.getItem('quizHistory');
+            return history ? JSON.parse(history) : [];
+        }
+
+        // Save to history
+        function saveToHistory(name, score, total) {
+            const history = loadHistory();
+            const newEntry = {
+                name: name,
+                score: score,
+                total: total,
+                percentage: Math.round((score / total) * 100),
+                date: new Date().toLocaleString('id-ID')
+            };
+            history.unshift(newEntry);
+            
+            // Keep only last 50 entries
+            if (history.length > 50) {
+                history.splice(50);
+            }
+            
+            localStorage.setItem('quizHistory', JSON.stringify(history));
+        }
+
+        // Shuffle array
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        // Practice scenarios
+        const scenarios = {
+            basic: {
+                title: "🔰 Latihan Dasar - Membuat & Mengelola File",
+                description: "Pelajari cara membuat, mengedit, dan mengelola file dasar di Debian 12.",
+                tasks: [
+                    { id: 1, text: "Buat file baru bernama 'catatan.txt'", command: "touch catatan.txt", completed: false },
+                    { id: 2, text: "Lihat isi direktori saat ini", command: "ls", completed: false },
+                    { id: 3, text: "Buat direktori bernama 'dokumen'", command: "mkdir dokumen", completed: false },
+                    { id: 4, text: "Pindahkan file 'catatan.txt' ke direktori 'dokumen'", command: "mv catatan.txt dokumen/", completed: false },
+                    { id: 5, text: "Lihat isi direktori 'dokumen'", command: "ls dokumen", completed: false }
+                ],
+                hints: [
+                    "Gunakan 'touch' untuk membuat file kosong",
+                    "Gunakan 'ls' untuk melihat isi direktori",
+                    "Gunakan 'mkdir' untuk membuat direktori",
+                    "Gunakan 'mv' untuk memindahkan file",
+                    "Gunakan 'ls nama_direktori' untuk melihat isi direktori tertentu"
+                ]
+            },
+            intermediate: {
+                title: "📁 Latihan Menengah - Organisasi Direktori",
+                description: "Belajar mengorganisir file dan direktori dengan struktur yang baik.",
+                tasks: [
+                    { id: 1, text: "Buat direktori 'project'", command: "mkdir project", completed: false },
+                    { id: 2, text: "Buat beberapa file: app.py, config.py, utils.py", command: "touch app.py config.py utils.py", completed: false },
+                    { id: 3, text: "Pindahkan semua file .py ke direktori project/", command: "mv *.py project/", completed: false },
+                    { id: 4, text: "Tampilkan struktur direktori dengan tree", command: "tree", completed: false },
+                    { id: 5, text: "Salin file app.py menjadi backup_app.py", command: "cp project/app.py backup_app.py", completed: false }
+                ],
+                hints: [
+                    "Gunakan 'mkdir' untuk membuat direktori",
+                    "Gunakan 'touch' dengan multiple argumen untuk membuat beberapa file",
+                    "Gunakan wildcard '*.py' untuk memilih semua file Python",
+                    "Gunakan 'tree' untuk melihat struktur direktori",
+                    "Gunakan 'cp' untuk menyalin file"
+                ]
+            },
+            advanced: {
+                title: "⚡ Latihan Lanjutan - Operasi Batch",
+                description: "Kuasai operasi batch dan shortcut untuk efisiensi maksimal.",
+                tasks: [
+                    { id: 1, text: "Buat 3 file log: log1.txt, log2.txt, log3.txt", command: "touch log1.txt log2.txt log3.txt", completed: false },
+                    { id: 2, text: "Lihat semua file di direktori saat ini", command: "ls", completed: false },
+                    { id: 3, text: "Buat direktori 'logs' dan pindahkan semua file .txt ke dalamnya", command: "mkdir logs && mv *.txt logs/", completed: false },
+                    { id: 4, text: "Hapus semua file yang dimulai dengan 'log' di direktori logs", command: "rm logs/log*", completed: false },
+                    { id: 5, text: "Hapus direktori 'logs'", command: "rmdir logs", completed: false }
+                ],
+                hints: [
+                    "Gunakan 'touch' dengan multiple file names",
+                    "Gunakan 'ls' untuk melihat daftar file",
+                    "Gunakan && untuk menjalankan perintah berurutan",
+                    "Gunakan wildcard log* untuk file yang dimulai 'log'",
+                    "Gunakan 'rmdir' untuk menghapus direktori kosong"
+                ]
+            }
+        };
+
+        let currentScenario = null;
+        let currentTaskIndex = 0;
+        let virtualFileSystem = [];
+
+        function startScenario(scenarioType) {
+            currentScenario = scenarios[scenarioType];
+            currentTaskIndex = 0;
+            virtualFileSystem = [];
+            
+            // Reset all tasks
+            currentScenario.tasks.forEach(task => task.completed = false);
+            
+            document.querySelector('.scenario-selector').style.display = 'none';
+            document.getElementById('practiceArea').style.display = 'block';
+            
+            document.getElementById('scenarioTitle').textContent = currentScenario.title;
+            document.getElementById('scenarioDescription').textContent = currentScenario.description;
+            
+            updateTaskList();
+            resetTerminal();
+            document.getElementById('hintBox').style.display = 'none';
+        }
+
+        function updateTaskList() {
+            const taskList = document.getElementById('taskList');
+            taskList.innerHTML = currentScenario.tasks.map(task => `
+                <div class="task-item">
+                    <div class="task-status ${task.completed ? 'task-completed' : 'task-pending'}">
+                        ${task.completed ? '✓' : task.id}
+                    </div>
+                    <div>${task.text}</div>
+                </div>
+            `).join('');
+        }
+
+        function resetTerminal() {
+            const terminalBody = document.getElementById('terminalBody');
+            terminalBody.innerHTML = `
+                <div class="terminal-line">
+                    <span class="prompt">user@debian:~$ </span>
+                    <span class="cursor">_</span>
+                </div>
+            `;
+        }
+
+        function executeCommand() {
+            const input = document.getElementById('commandInput');
+            const command = input.value.trim();
+            
+            if (!command) return;
+            
+            // Add command to terminal
+            const terminalBody = document.getElementById('terminalBody');
+            const lastLine = terminalBody.querySelector('.terminal-line:last-child');
+            lastLine.innerHTML = `<span class="prompt">user@debian:~$ </span>${command}`;
+            
+            // Check if command matches current task
+            const currentTask = currentScenario.tasks.find(task => !task.completed);
+            let output = '';
+            let isCorrect = false;
+            
+            if (currentTask && (command === currentTask.command || isCommandEquivalent(command, currentTask.command))) {
+                currentTask.completed = true;
+                isCorrect = true;
+                output = getCommandOutput(command);
+                updateTaskList();
+                
+                // Check if all tasks completed
+                if (currentScenario.tasks.every(task => task.completed)) {
+                    output += '\n🎉 Selamat! Semua tugas telah diselesaikan!';
+                }
+            } else {
+                output = getCommandOutput(command);
+            }
+            
+            // Add output to terminal
+            if (output) {
+                const outputLine = document.createElement('div');
+                outputLine.className = 'terminal-line';
+                outputLine.style.color = isCorrect ? '#00ff00' : '#ffff00';
+                outputLine.textContent = output;
+                terminalBody.appendChild(outputLine);
+            }
+            
+            // Add new prompt line
+            const newLine = document.createElement('div');
+            newLine.className = 'terminal-line';
+            newLine.innerHTML = '<span class="prompt">user@debian:~$ </span><span class="cursor">_</span>';
+            terminalBody.appendChild(newLine);
+            
+            // Scroll to bottom
+            terminalBody.scrollTop = terminalBody.scrollHeight;
+            
+            // Clear input
+            input.value = '';
+        }
+
+        function isCommandEquivalent(input, expected) {
+            // Handle some equivalent commands
+            const equivalents = {
+                'mkdir logs && mv *.txt logs/': ['mkdir logs', 'mv *.txt logs/']
+            };
+            
+            return input === expected;
+        }
+
+        function getCommandOutput(command) {
+            // Simulate basic command outputs
+            if (command.startsWith('ls')) {
+                return 'catatan.txt  dokumen  project';
+            } else if (command.startsWith('mkdir')) {
+                return 'Direktori berhasil dibuat';
+            } else if (command.startsWith('touch')) {
+                return 'File berhasil dibuat';
+            } else if (command.startsWith('mv')) {
+                return 'File berhasil dipindahkan';
+            } else if (command.startsWith('cp')) {
+                return 'File berhasil disalin';
+            } else if (command.startsWith('rm')) {
+                return 'File berhasil dihapus';
+            } else if (command === 'tree') {
+                return '.\n├── dokumen\n│   └── catatan.txt\n└── project\n    ├── app.py\n    ├── config.py\n    └── utils.py';
+            } else if (command === 'pwd') {
+                return '/home/user';
+            } else if (command.startsWith('cd')) {
+                return '';
+            } else if (command.startsWith('cat')) {
+                return 'Isi file ditampilkan di sini...';
+            } else if (command.startsWith('man')) {
+                return 'Manual page untuk ' + command.split(' ')[1] + ' ditampilkan...';
+            } else {
+                return `bash: ${command.split(' ')[0]}: command not found`;
+            }
+        }
+
+        function showHint() {
+            const hintBox = document.getElementById('hintBox');
+            const currentTask = currentScenario.tasks.find(task => !task.completed);
+            
+            if (currentTask) {
+                const taskIndex = currentScenario.tasks.indexOf(currentTask);
+                document.getElementById('hintText').textContent = currentScenario.hints[taskIndex];
+                hintBox.style.display = 'block';
+            }
+        }
+
+        function resetScenario() {
+            if (confirm('Yakin ingin mengulang skenario ini?')) {
+                startScenario(Object.keys(scenarios).find(key => scenarios[key] === currentScenario));
+            }
+        }
+
+        function startQuiz() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) {
+                alert('Silakan masukkan nama Anda terlebih dahulu!');
+                return;
+            }
+
+            currentPlayer = name;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // Select 25 random questions
+            selectedQuestions = shuffleArray(questions).slice(0, 25);
+            
+            // Hide name input area and show quiz area
+            document.getElementById('nameInputArea').style.display = 'none';
+            document.getElementById('quizArea').style.display = 'block';
+            
+            document.getElementById('playerNameDisplay').textContent = currentPlayer;
+            document.getElementById('totalQuestions').textContent = selectedQuestions.length;
+            
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestionIndex >= selectedQuestions.length) {
+                showResult();
+                return;
+            }
+
+            const question = selectedQuestions[currentQuestionIndex];
+            answered = false;
+            
+            // Clear any existing timers
+            clearInterval(timer);
+            clearTimeout(autoAdvanceTimer);
+            
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionNumber').textContent = `Soal ${currentQuestionIndex + 1}`;
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Update progress bar
+            const progress = ((currentQuestionIndex) / selectedQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Show case study if exists
+            const caseStudyDiv = document.getElementById('caseStudy');
+            if (question.caseStudy) {
+                caseStudyDiv.style.display = 'block';
+                document.getElementById('caseStudyText').textContent = question.caseStudy;
+            } else {
+                caseStudyDiv.style.display = 'none';
+            }
+            
+            // Hide knowledge box initially
+            document.getElementById('knowledgeBox').style.display = 'none';
+            document.getElementById('nextBtn').style.display = 'none';
+            
+            // Create options
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index);
+                optionsDiv.appendChild(optionDiv);
+            });
+            
+            // Start timer
+            timeLeft = 30;
+            updateTimer();
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) {
+                    timeUp();
+                }
+            }, 1000);
+        }
+
+        function updateTimer() {
+            const timerElement = document.getElementById('timer');
+            timerElement.textContent = timeLeft;
+            
+            if (timeLeft <= 10) {
+                timerElement.style.background = '#e74c3c';
+                timerElement.style.animation = 'pulse 1s infinite';
+            } else {
+                timerElement.style.background = '#e74c3c';
+                timerElement.style.animation = 'none';
+            }
+        }
+
+        function selectOption(selectedIndex) {
+            if (answered) return;
+            
+            clearInterval(timer);
+            clearTimeout(autoAdvanceTimer);
+            answered = true;
+            
+            const question = selectedQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    option.classList.add('incorrect');
+                } else {
+                    option.style.opacity = '0.5';
+                }
+                option.onclick = null;
+            });
+            
+            if (selectedIndex === question.correct) {
+                score++;
+            }
+            
+            // Show knowledge box
+            document.getElementById('knowledgeBox').style.display = 'block';
+            document.getElementById('knowledgeText').textContent = question.knowledge;
+            document.getElementById('nextBtn').style.display = 'inline-block';
+        }
+
+        function timeUp() {
+            if (answered) return;
+            
+            clearInterval(timer);
+            answered = true;
+            
+            const question = selectedQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else {
+                    option.style.opacity = '0.5';
+                }
+                option.onclick = null;
+            });
+            
+            // Show knowledge box
+            document.getElementById('knowledgeBox').style.display = 'block';
+            document.getElementById('knowledgeText').textContent = question.knowledge;
+            
+            // Auto advance after 3 seconds
+            autoAdvanceTimer = setTimeout(() => {
+                nextQuestion();
+            }, 3000);
+        }
+
+        function nextQuestion() {
+            clearTimeout(autoAdvanceTimer);
+            currentQuestionIndex++;
+            showQuestion();
+        }
+
+        function showResult() {
+            clearInterval(timer);
+            clearTimeout(autoAdvanceTimer);
+            
+            // Save to history
+            saveToHistory(currentPlayer, score, selectedQuestions.length);
+            
+            // Hide quiz area and show result screen
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            
+            const percentage = Math.round((score / selectedQuestions.length) * 100);
+            document.getElementById('finalScore').textContent = `${score}/${selectedQuestions.length}`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = '🏆 Luar biasa! Anda menguasai perintah Debian dengan sangat baik!';
+            } else if (percentage >= 70) {
+                message = '🎉 Bagus! Anda memiliki pemahaman yang baik tentang perintah Debian.';
+            } else if (percentage >= 50) {
+                message = '👍 Cukup baik! Terus berlatih untuk meningkatkan kemampuan Anda.';
+            } else {
+                message = '💪 Jangan menyerah! Pelajari lebih lanjut dan coba lagi.';
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function restartQuiz() {
+            // Reset to quiz screen with name input
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('nameInputArea').style.display = 'block';
+            document.getElementById('quizArea').style.display = 'none';
+            document.getElementById('playerName').value = currentPlayer;
+            document.getElementById('playerName').focus();
+        }
+
+        // Add CSS animation for timer pulse
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.05); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Allow Enter key to start quiz
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                startQuiz();
+            }
+        });
+
+        // Allow Enter key to execute commands in practice
+        document.addEventListener('DOMContentLoaded', function() {
+            const commandInput = document.getElementById('commandInput');
+            if (commandInput) {
+                commandInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        executeCommand();
+                    }
+                });
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97306066f7b8c5f0',t:'MTc1NTg0NDgwMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
